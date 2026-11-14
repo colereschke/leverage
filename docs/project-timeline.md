@@ -64,6 +64,7 @@ builds the foundation they need, so none of its tickets cover one yet.
 | `FEAT-022` | Late swap | M2 | Planned | `FEAT-021` | R12 | — | — |
 | `FEAT-023` | Repair and planned swaps | M2 | Planned | `FEAT-022` | R12 | — | — |
 | `FEAT-024` | Conflict diagnosis and rule cost | M2 | Planned | M1 | — | — | — |
+| `FEAT-029` | Objective tuning: per-player noise, GPP ceiling weight, cost report | M2 | Planned | M1 | R15 | — | — |
 | `FEAT-025` | API, build jobs and Postgres storage | M3 | Planned | M2 | — | — | — |
 | `FEAT-026` | Owner-only access | M3 | Planned | `FEAT-025` | — | — | — |
 | `FEAT-027` | Web UI | M3 | Planned | `FEAT-026` | — | — | — |

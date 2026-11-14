@@ -600,6 +600,42 @@ rules for the lineup that failed, with earlier lineups fixed. Rule cost runs on 
 
 **Outcome:**
 
+### FEAT-029 - Objective tuning
+
+- **Milestone:** M2
+- **Spec:** [Optimizer engine](spec.md#optimizer-engine) (objective),
+  [Builds and groups](spec.md#builds-and-groups) (variety, config presets)
+- **Covers:** R15
+
+**Scope:**
+
+- **Noise:** replace flat projection noise (a fixed std dev, 0.1 in the GPP presets) with
+  per-player noise scaled by each player's spread, e.g. (ceiling − floor) / proj. Volatile players
+  then vary more than steady ones. The config keeps one noise scale.
+- **GPP default w:** set the presets' ceiling weight (w) from real-slate builds instead of the
+  placeholder 0.
+- **Cost report:** a `lev` report that rebuilds one config across a grid of w, λ and noise and shows
+  what each setting costs. Per setting it reports:
+  - projection and ceiling given up
+  - ownership saved
+  - player exposure spread
+
+**Acceptance criteria:**
+
+- Noise stays seeded. The same seed and config give the same lineups.
+- Reported scores never include noise.
+- Per-player noise is 0 for a player with no spread.
+- The report runs on the synthetic fixture in CI and on real ETR files locally, and skips when they
+  are absent.
+
+**Required tests:** seeded reproducibility; per-player noise scaling on a hand-built pool; noise
+never reaching reported scores; report output on the synthetic fixture.
+
+**Open:** tuning against how lineups actually scored needs DK results files, which no ticket
+imports yet. Decide whether that's in scope before firming this up.
+
+**Outcome:**
+
 ## M3 API + web UI
 
 Outline tickets, firmed up when M2 closes. Expect `HARD-` review tickets here as well.
