@@ -437,8 +437,11 @@ Returns data only.
 - Saving a lineup twice keeps one copy with its original numbers.
 - A player ruled OUT after saving flags every lineup holding him.
 - A confirmed fade stops the 0% flag for that slate.
+- Saving a lineup from an `invalid` build is rejected (Build outcomes). `Group` holds no build
+  status, so the save path enforces this, not the model.
 
 **Required tests:** exposure math on a hand-built set; dedupe; OUT flagging; fade confirmation;
+saving from an invalid build is rejected;
 `test_r2_top_owned_player_at_zero_is_flagged`.
 
 **Outcome:**
@@ -612,8 +615,8 @@ rules for the lineup that failed, with earlier lineups fixed. Rule cost runs on 
 - **Noise:** replace flat projection noise (a fixed std dev, 0.1 in the GPP presets) with
   per-player noise scaled by each player's spread, e.g. (ceiling − floor) / proj. Volatile players
   then vary more than steady ones. The config keeps one noise scale.
-- **GPP default w:** set the presets' ceiling weight (w) from real-slate builds instead of the
-  placeholder 0.
+- **GPP default w:** tune the presets' ceiling weight (w) from real-slate builds, replacing the
+  provisional 0.25 FEAT-008 sets.
 - **Cost report:** a `lev` report that rebuilds one config across a grid of w, λ and noise and shows
   what each setting costs. Per setting it reports:
   - projection and ceiling given up
