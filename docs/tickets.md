@@ -235,7 +235,7 @@ GPP presets per the spec. Models only: no solving or storage.
 
 **Required tests:** validation tests per model; preset values; approved-only filtering.
 
-**Outcome:** `leverage.domain` gained `PlayerOverride`, `BuildConfig` (`from_preset`, `resolve`),
+**Outcome:** PR #24 — `leverage.domain` gained `PlayerOverride`, `BuildConfig` (`from_preset`, `resolve`),
 `Build`, `Group` and their parts; `Portfolio` is gone.
 
 ### FEAT-009 - JSON storage
