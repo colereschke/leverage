@@ -21,7 +21,7 @@ ST_BROWN, WILLIAMS, TESLAA, MARTIN = "44664721", "44664743", "44664839", "446649
 LAPORTA, WRIGHT = "44665131", "44665247"  # DET TE
 LIONS = "44665390"  # DET DST
 YUROSEK = "44665309"  # MIN TE, faces the Lions
-NACUA = "44664717"  # LAR WR
+NACUA, MUMPFIELD = "44664717", "44664819"  # LAR WRs
 KEENAN_ALLEN = "44664789"  # IND WR, $4,500
 FLOURNOY = "44664785"  # DAL WR, $4,600
 BOWERS = "44665125"  # LV TE, $7,600
@@ -142,3 +142,22 @@ def test_feat_006_importing_validate_loads_no_solver_transitively() -> None:
         [sys.executable, "-c", code], check=True, capture_output=True, text=True
     )
     assert result.stdout.strip() == "[]"
+
+
+def test_feat_010_team_cap_counts_qb_and_excludes_dst(slate: Slate) -> None:
+    assert validate_lineup(lineup(BASE), slate, max_players_per_team=7) == []
+    [violation] = validate_lineup(lineup(BASE), slate, max_players_per_team=6)
+    assert violation.check == "max_players_per_team"
+    assert "DET" in violation.message
+    assert "7" in violation.message
+    assert "6" in violation.message
+
+
+def test_feat_010_team_cap_reports_each_excess_with_other_violations(slate: Slate) -> None:
+    slots = build(WR3=MUMPFIELD, FLEX=YUROSEK)
+    violations = validate_lineup(lineup(slots), slate, max_players_per_team=1)
+    assert {v.check for v in violations} == {"max_players_per_team", "dst_conflict"}
+    excess = [v.message for v in violations if v.check == "max_players_per_team"]
+    assert len(excess) == 2
+    assert any("DET" in message for message in excess)
+    assert any("LAR" in message for message in excess)

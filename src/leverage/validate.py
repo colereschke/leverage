@@ -1,5 +1,6 @@
 """Independent lineup validator: plain-code checks, no solver."""
 
+from collections import Counter
 from typing import Literal, get_args
 
 from leverage.domain import DomainModel, Lineup, NonEmptyStr, Position, Slate
@@ -14,6 +15,7 @@ Check = Literal[
     "position_counts",
     "min_games",
     "dst_conflict",
+    "max_players_per_team",
 ]
 
 
@@ -22,7 +24,9 @@ class Violation(DomainModel):
     message: NonEmptyStr
 
 
-def validate_lineup(lineup: Lineup, slate: Slate) -> list[Violation]:
+def validate_lineup(
+    lineup: Lineup, slate: Slate, *, max_players_per_team: int | None = None
+) -> list[Violation]:
     """Return every violation, trusting only the slate: not Lineup's totals or its own checks."""
     violations: list[Violation] = []
 
@@ -73,5 +77,14 @@ def validate_lineup(lineup: Lineup, slate: Slate) -> list[Violation]:
         for player in players:
             if "DST" not in player.positions and player.team == dst.opponent:
                 fail("dst_conflict", f"{player.name} faces {dst.name}")
+
+    if max_players_per_team is not None:
+        counts = Counter(player.team for player in players if "DST" not in player.positions)
+        for team, count in sorted(counts.items()):
+            if count > max_players_per_team:
+                fail(
+                    "max_players_per_team",
+                    f"{team} has {count} offensive players, limit {max_players_per_team}",
+                )
 
     return violations

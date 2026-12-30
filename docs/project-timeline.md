@@ -49,7 +49,7 @@ builds the foundation they need, so none of its tickets cover one yet.
 | `FEAT-007` | Exact reference check | M1 | In progress | — | — | — | Branch `feat-007-exact-reference-check` |
 | `FEAT-008` | Domain model for build configs, builds and groups | M1 | In progress | — | — | [#24](https://github.com/colereschke/leverage/pull/24) | Review and merge |
 | `FEAT-009` | JSON storage | M1 | Planned | `FEAT-008` | — | — | — |
-| `FEAT-010` | Single-lineup model on HiGHS | M1 | Planned | `FEAT-007`, `FEAT-008` | R13, R15 | — | — |
+| `FEAT-010` | Single-lineup model on HiGHS | M1 | In progress | `FEAT-007`, `FEAT-008` | R13, R15 | [#25](https://github.com/colereschke/leverage/pull/25) | CI and merge on `feat-010-single-lineup-highs` · [Design](superpowers/specs/feat-010-single-lineup-highs.md) |
 | `FEAT-011` | FLEX slot assignment | M1 | Planned | `FEAT-010` | R11 | — | — |
 | `FEAT-012` | Rule document schema | M1 | Complete | `FEAT-008` (shared `Source`/`ApprovalStatus` only) | — | [#23](https://github.com/colereschke/leverage/pull/23) | — |
 | `FEAT-013` | Per-lineup rules | M1 | Planned | `FEAT-010`, `FEAT-012` | R3–R6, R8, R9 | — | — |

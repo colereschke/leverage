@@ -30,10 +30,11 @@ uv run lev --help # the CLI
 - **pytest** for tests; **mypy** strict; **ruff** for lint and format (100-char lines)
 - Pre-commit hook in `.githooks/pre-commit` (enabled by `make hooks`): ruff format check, ruff lint, mypy
 - CI: GitHub Actions runs `make check` on every PR and push to main
+- **highspy** for single-lineup optimization. OR-Tools is in the `bench` group for the M0 spike.
 
 Planned, per the spec — add each when the milestone that needs it starts, not before:
-highspy (solver; today only in the `bench` dependency group, with OR-Tools for the M0 spike), pandas (CSV
-mapping), Hypothesis (property tests), FastAPI + Postgres (API, M3), React + TypeScript in `web/` (M3).
+pandas (CSV mapping), Hypothesis (property tests), FastAPI + Postgres (API, M3), and
+React + TypeScript in `web/` (M3).
 
 ## Project Structure
 
@@ -55,7 +56,8 @@ docs/tickets.md   # ticket detail: scope, acceptance criteria, required tests
 docs/DECISIONS.md # why non-obvious choices were made
 ```
 
-`rules/` holds only the schema (`rules/schema.py`) until the compiler lands; `model/`, `solvers/` and `swap/` are empty stubs until their milestone starts.
+`rules/` holds only the schema (`rules/schema.py`) until the compiler lands. `swap/` is an empty
+stub until M2.
 
 ## Engine Rules (from the spec)
 
@@ -96,6 +98,8 @@ docs/DECISIONS.md # why non-obvious choices were made
 - Projection importer: `leverage.io.projections.import_projections` applies the import policy to a projection file.
 - Synthetic reference fixture: `scripts/generate_synthetic_projections.py` writes the seeded `fixtures/2026-w08-main/projections.csv`.
 - Independent validator: `leverage.validate.validate_lineup` returns every core-constraint violation for a lineup on a Slate.
+- Single-lineup optimizer: `leverage.model.solve_lineup` uses HiGHS for core constraints and
+  approved overrides, then independently validates the result.
 - Rule document schema: `leverage.rules.load_rule_document` loads a versioned rule document against a Slate; `active_rules()` keeps enabled, approved rules; `CASH_RULES`/`GPP_RULES` are the preset defaults.
 - Build models: `leverage.domain` has `BuildConfig` (`from_preset`; `resolve()` keeps approved overrides), `PlayerOverride`, `Build` (self-contained snapshot) and `Group`.
 
