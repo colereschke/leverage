@@ -13,6 +13,16 @@ dependencies. Tickets link to [`docs/spec.md`](spec.md) for the design instead o
 5. Run `make check` before review.
 6. In the same PR: update the ticket's row in the tracker and fill in its **Outcome** below.
 
+## Model recommendations
+
+The notes use OpenAI models as the default. GPT-6 Luna is for small checklist tasks,
+GPT-6.1 Terra for bounded changes with clear tests, GPT-6.2 Sol for most feature work,
+and GPT-6.3 Astra for constraint design, difficult correctness reviews, and security-sensitive
+boundaries. Use the review model in a fresh session with the ticket, diff, and test results.
+M2 and M3 picks are provisional until their tickets are firmed up.
+See [model guidance](https://developers.openai.com/api/docs/guides/model-selection)
+and [relative token pricing](https://developers.openai.com/api/docs/pricing).
+
 ## Ticket format
 
 ```
@@ -260,6 +270,15 @@ schema version, and loading an unknown version fails clearly.
 **Required tests:** round trips; a simulated crash mid-write; version mismatch; storage paths stay
 inside `data/`.
 
+**Model recommendation**
+
+- **Planning** — GPT-6.2 Sol
+- **Implementation** — GPT-6.2 Sol
+- **Review** — GPT-6.2 Sol
+
+Plan the write and backup order, then review failure recovery, schema versions, and path
+handling.
+
 **Outcome:**
 
 ### FEAT-010 - Single-lineup model on HiGHS
@@ -296,6 +315,15 @@ override ID;
 `test_r15_objective_blends_projection_and_ceiling`; seed determinism; validator acceptance of every
 result.
 
+**Model recommendation**
+
+- **Planning** — GPT-6.3 Astra
+- **Implementation** — GPT-6.2 Sol
+- **Review** — GPT-6.3 Astra
+
+Have Astra specify the solver and validator boundaries and audit the constraint logic against
+the exact reference. Sol can implement the agreed formulation.
+
 **Outcome:**
 
 ### FEAT-011 - FLEX slot assignment
@@ -316,6 +344,15 @@ are chosen.
 
 **Required tests:** `test_r11_latest_kicking_eligible_player_takes_flex`; a case where the latest
 player can't take FLEX (an only TE); a tie case.
+
+**Model recommendation**
+
+- **Planning** — GPT-6.1 Terra
+- **Implementation** — GPT-6.1 Terra
+- **Review** — GPT-6.2 Sol
+
+The slot assignment is a small deterministic change. Have Sol check that the latest eligible
+player can take FLEX without leaving an unfilled core slot.
 
 **Outcome:**
 
@@ -371,6 +408,15 @@ requirement (e.g. `test_r3_any_of_group_counts_distinct_players`,
 `test_r5_if_none_trigger_applies_when_qb_absent`, `test_r8_rb_allowed_with_own_dst_when_scoped`);
 validator tests for each check.
 
+**Model recommendation**
+
+- **Planning** — GPT-6.3 Astra
+- **Implementation** — GPT-6.2 Sol
+- **Review** — GPT-6.3 Astra
+
+Specify each rule as a truth table before implementation. Review the compiler and independent
+validator against brute-force cases, especially conditional groups and conflicting locks.
+
 **Outcome:**
 
 ### FEAT-014 - Sequential builds and build outcomes
@@ -401,6 +447,15 @@ reports each lineup's rule checks, and is saved with its input snapshot.
 `test_r2_min_exposure_forced_into_remaining_lineups`; exposure rounding; one test per status; the
 locked-QB case; lock-conflict rejection; seed determinism.
 
+**Model recommendation**
+
+- **Planning** — GPT-6.3 Astra
+- **Implementation** — GPT-6.2 Sol
+- **Review** — GPT-6.3 Astra
+
+Define exposure rounding and status transitions before coding. Review forced picks, lock
+conflicts, seeded rebuilds, and partial results at the time limit.
+
 **Outcome:**
 
 ### FEAT-015 - Cross-lineup rules
@@ -425,6 +480,15 @@ checks for each.
 **Required tests:** `test_r7_pair_limit_counts_lineups_together`,
 `test_r10_allow_violations_breaks_rule_at_most_n_times`; per-rule tests for game presence, DST
 salary floor and chalk coverage, including banned and OUT players being excluded from coverage.
+
+**Model recommendation**
+
+- **Planning** — GPT-6.3 Astra
+- **Implementation** — GPT-6.2 Sol
+- **Review** — GPT-6.3 Astra
+
+Plan when counters and violation budgets change. Review their interaction with partial builds,
+and verify that missed chalk targets produce the right status.
 
 **Outcome:**
 
@@ -454,6 +518,15 @@ Returns data only.
 saving from an invalid build is rejected;
 `test_r2_top_owned_player_at_zero_is_flagged`.
 
+**Model recommendation**
+
+- **Planning** — GPT-6.2 Sol
+- **Implementation** — GPT-6.2 Sol
+- **Review** — GPT-6.2 Sol
+
+Use one exposure calculation for saved and unsaved sets. Review deduplication, current versus
+built-with values, and rejection of lineups from invalid builds.
+
 **Outcome:**
 
 ### FEAT-017 - Projection re-import report
@@ -472,6 +545,15 @@ players' projections moved by more than 1 point.
 
 **Required tests:** `test_r13_overrides_survive_reimport`; the moved-player report on two seeded
 synthetic files.
+
+**Model recommendation**
+
+- **Planning** — GPT-6 Luna
+- **Implementation** — GPT-6.1 Terra
+- **Review** — GPT-6.1 Terra
+
+The existing importer and two seeded files bound the change. Check that overrides survive and
+that an exact one-point move is excluded.
 
 **Outcome:**
 
@@ -496,6 +578,15 @@ against a real DK upload and record it in the spec.
 **Required tests:** export round trip against the salary file; review contents; the warning case;
 blocked export of lineups from an invalid build.
 
+**Model recommendation**
+
+- **Planning** — GPT-6.2 Sol
+- **Implementation** — GPT-6.1 Terra
+- **Review** — GPT-6.2 Sol
+
+Confirm the cell format with a real DraftKings upload before handing the CSV and text writers to
+Terra. Review that the export matches the reviewed group and blocks invalid builds.
+
 **Outcome:**
 
 ### FEAT-019 - `lev` CLI for the M1 workflow
@@ -516,6 +607,15 @@ and `lev export`. No logic beyond argument handling and printing.
   non-zero exit code.
 
 **Required tests:** an end-to-end CLI test on the synthetic fixture; error-exit tests.
+
+**Model recommendation**
+
+- **Planning** — GPT-6.2 Sol
+- **Implementation** — GPT-6.1 Terra
+- **Review** — GPT-6.2 Sol
+
+Have Sol map the command flow and error exits. Terra can wire up the thin Typer commands once
+the core interfaces are stable. Review the full workflow and failure exits.
 
 **Outcome:**
 
@@ -541,6 +641,15 @@ Locally: write `rules.json` from the owner's Week 8 notes into `data/2026-w08-ma
 
 **Required tests:** the golden-result tests; local tests that skip without the ETR file.
 
+**Model recommendation**
+
+- **Planning** — GPT-6.2 Sol
+- **Implementation** — GPT-6.1 Terra
+- **Review** — GPT-6.2 Sol
+
+Use Terra for golden-test wiring and local skip conditions. Have Sol review reproducibility and
+data handling. The owner resolves Week 8 disagreements and checks timing locally.
+
 **Outcome:**
 
 ## M2 Swap + diagnosis
@@ -559,6 +668,15 @@ Imported lineups run through the validator and are flagged, not rejected, when t
 **Acceptance criteria:** every entry maps to a lineup; unknown players or slots fail clearly.
 
 **Required tests:** import of a hand-built entries file on the reference slate.
+
+**Model recommendation**
+
+- **Planning** — GPT-6.1 Terra
+- **Implementation** — GPT-6.1 Terra
+- **Review** — GPT-6.2 Sol
+
+The sample DK file makes parsing a bounded task. Check that entry IDs and slots are preserved
+and that invalid lineups import with flags.
 
 **Outcome:**
 
@@ -579,6 +697,15 @@ multi-slot change; locked rule breaks are reported.
 **Required tests:** `test_r12_late_scratch_reoptimizes_every_unlocked_slot`; locked-player and
 freed-salary tests.
 
+**Model recommendation**
+
+- **Planning** — GPT-6.3 Astra
+- **Implementation** — GPT-6.2 Sol
+- **Review** — GPT-6.3 Astra
+
+Plan how locks affect slot variables and how proposals are applied. Review that locked players
+stay in their slots through re-solving, partial apply, and export.
+
 **Outcome:**
 
 ### FEAT-023 - Repair and planned swaps
@@ -596,6 +723,15 @@ is reported, not applied.
 
 **Required tests:** repair keeps every unaffected lineup; planned-swap validity.
 
+**Model recommendation**
+
+- **Planning** — GPT-6.2 Sol
+- **Implementation** — GPT-6.1 Terra
+- **Review** — GPT-6.2 Sol
+
+Once the late-swap API is stable, Terra can reuse it for repair and planned swaps. Review that
+unaffected lineups are preserved and invalid swaps never apply.
+
 **Outcome:**
 
 ### FEAT-024 - Conflict diagnosis and rule cost
@@ -610,6 +746,16 @@ rules for the lineup that failed, with earlier lineups fixed. Rule cost runs on 
 **Acceptance criteria:** the named set is minimal and its rules can't all hold together.
 
 **Required tests:** known-conflict cases, including exposure rounding (min above max).
+
+**Model recommendation**
+
+- **Planning** — GPT-6.3 Astra
+- **Implementation** — GPT-6.2 Sol
+- **Review** — GPT-6.3 Astra
+
+Define what counts as a minimal conflict and how timeout results are handled. Review that the
+reported set is infeasible and that removing any member restores feasibility for the failing
+lineup.
 
 **Outcome:**
 
@@ -647,6 +793,15 @@ never reaching reported scores; report output on the synthetic fixture.
 **Open:** tuning against how lineups actually scored needs DK results files, which no ticket
 imports yet. Decide whether that's in scope before firming this up.
 
+**Model recommendation**
+
+- **Planning** — GPT-6.3 Astra
+- **Implementation** — GPT-6.2 Sol
+- **Review** — GPT-6.2 Sol
+
+Use Astra to plan the tuning experiment and settle what data is needed. Review seed
+repeatability, zero spread, and reported scores that exclude noise.
+
 **Outcome:**
 
 ## M3 API + web UI
@@ -662,6 +817,15 @@ Outline tickets, firmed up when M2 closes. Expect `HARD-` review tickets here as
 **Scope:** FastAPI routes per the spec, builds as async jobs, and Postgres replacing JSON storage,
 with a one-time import of saved JSON files.
 
+**Model recommendation**
+
+- **Planning** — GPT-6.3 Astra
+- **Implementation** — GPT-6.2 Sol
+- **Review** — GPT-6.3 Astra
+
+Plan job state transitions and the JSON-to-Postgres migration first. Review retries, partial
+failures, and preservation of build snapshots.
+
 **Outcome:**
 
 ### FEAT-026 - Owner-only access
@@ -672,6 +836,15 @@ with a one-time import of saved JSON files.
 
 **Scope:** Discord OAuth restricted to the owner's user ID; every route except sign-in rejects
 anyone else.
+
+**Model recommendation**
+
+- **Planning** — GPT-6.3 Astra
+- **Implementation** — GPT-6.2 Sol
+- **Review** — GPT-6.3 Astra
+
+Use Sol to integrate the established OAuth library. Review owner ID enforcement, session
+handling, and default-deny coverage across routes.
 
 **Outcome:**
 
@@ -684,6 +857,15 @@ anyone else.
 **Scope:** React + TypeScript UI with the five tabs, groups and the exposure view with display
 thresholds, working at phone width. Playwright tests at desktop and 390 px.
 
+**Model recommendation**
+
+- **Planning** — GPT-6.2 Sol
+- **Implementation** — GPT-6.2 Sol
+- **Review** — GPT-6.2 Sol
+
+Plan the five-tab workflow and data states with Sol. Terra can handle individual layout
+refinements after the screens are wired. Review the desktop and 390 px workflows.
+
 **Outcome:**
 
 ### FEAT-028 - Lineup editor and build diff
@@ -694,6 +876,15 @@ thresholds, working at phone width. Playwright tests at desktop and 390 px.
 
 **Scope:** Edit a lineup by hand with live validation and projection and ownership deltas; compare
 builds to see what changed.
+
+**Model recommendation**
+
+- **Planning** — GPT-6.2 Sol
+- **Implementation** — GPT-6.2 Sol
+- **Review** — GPT-6.2 Sol
+
+Agree on edit and diff semantics first. Review live validation, projection and ownership deltas,
+and comparisons that use saved build inputs.
 
 **Outcome:**
 
