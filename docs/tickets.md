@@ -324,7 +324,9 @@ result.
 Have Astra specify the solver and validator boundaries and audit the constraint logic against
 the exact reference. Sol can implement the agreed formulation.
 
-**Outcome:**
+**Outcome:** Ready for independent review. HiGHS matched the live FEAT-007 synthetic optimum
+of 155.97 points. The full call took 0.140 s cold and 0.072 s median across 10 warm calls in
+WSL, with a warm maximum of 0.078 s.
 
 ### FEAT-011 - FLEX slot assignment
 
