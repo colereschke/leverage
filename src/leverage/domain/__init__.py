@@ -26,6 +26,14 @@ class DomainModel(BaseModel):
     model_config = ConfigDict(frozen=True)
 
 
+ApprovalStatus = Literal["proposed", "approved"]
+
+
+class Source(DomainModel):
+    kind: Literal["owner", "agent"]
+    citation: str | None = None  # an agent proposal's citation
+
+
 class Slot(DomainModel):
     name: NonEmptyStr
     eligible_positions: frozenset[Position] = Field(min_length=1)
