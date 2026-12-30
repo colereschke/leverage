@@ -343,17 +343,27 @@ alone break uniqueness) is rejected before solving, naming both.
 ```json
 {
   "version": 1,
-  "stack_default": {"minPass": 1, "bbMin": 1},
+  "stackDefault": {"minPass": 1, "bbMin": 1},
+  "maxExposure": 50,
   "rules": [
     {"type": "stack_qb", "qb": "dk:44556892", "minPass": 1, "maxPass": 1, "bbMax": 0},
     {"type": "group", "when": "ifAny", "triggers": ["dk:44556892"],
      "targets": ["dk:44556984", "dk:44557803"], "op": "atMost", "n": 0,
      "label": "Stroud: no Marks or Texans D"},
     {"type": "team_group", "team": "TB", "positions": ["WR", "TE"], "op": "atMost",
-     "n": 1, "unless_qb": ["dk:44556890"], "allowViolations": 1}
+     "n": 1, "unlessQb": ["dk:44556890"], "allowViolations": 1}
   ]
 }
 ```
+
+**Document form.** Keys are camelCase; rule `type` tags are snake_case. `stackDefault` and
+`maxExposure` (the F22 global max, a percentage; locks ignore it) sit at the top level, every other
+rule in `rules`. Unknown keys are rejected, never ignored. A `stack_qb` replaces `stackDefault`
+wholesale for its QB (an unset count means no limit, not inherit), and a QB gets at most one.
+Every rule may carry `enabled`, `label`, `source` and `status`; status defaults to approved for an
+owner rule and proposed for an agent's. Players, DSTs included, are `dk:<id>`. Loading checks that
+every player, team and game named is on the slate, and that a player has the position the rule
+needs (a stack_qb's QB, a player_pool's position, a dst_pool's DSTs).
 
 **Defaults are slate choices.** A bring-back on every stack (`stack_default`), a salary floor and
 avoiding a player with his own DST (`avoid_own_dst`) express one slate's view; they are editable
@@ -410,8 +420,8 @@ data; warning thresholds and colors are display choices.
 **Config presets.** A build config starts from an editable preset:
 
 - **Cash:** w = 0, λ = 0, one lineup, no stack requirement.
-- **Small-field and large-field GPP:** both start from λ = 0.1, QB + 1 and minUnique 3, and differ
-  in which ownership column they use; tune them per contest.
+- **Small-field and large-field GPP:** both start from λ = 0.1, QB + 1, minUnique 3 and a 50% global
+  max exposure, and differ in which ownership column they use; tune them per contest.
 
 Presets are starting points, not claims that one setting suits every contest. Every build shows
 which ownership column it used.

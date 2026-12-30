@@ -55,7 +55,7 @@ docs/tickets.md   # ticket detail: scope, acceptance criteria, required tests
 docs/DECISIONS.md # why non-obvious choices were made
 ```
 
-`rules/`, `model/`, `solvers/` and `swap/` are empty stubs until their milestone starts.
+`rules/` holds only the schema (`rules/schema.py`) until the compiler lands; `model/`, `solvers/` and `swap/` are empty stubs until their milestone starts.
 
 ## Engine Rules (from the spec)
 
@@ -96,6 +96,7 @@ docs/DECISIONS.md # why non-obvious choices were made
 - Projection importer: `leverage.io.projections.import_projections` applies the import policy to a projection file.
 - Synthetic reference fixture: `scripts/generate_synthetic_projections.py` writes the seeded `fixtures/2026-w08-main/projections.csv`.
 - Independent validator: `leverage.validate.validate_lineup` returns every core-constraint violation for a lineup on a Slate.
+- Rule document schema: `leverage.rules.load_rule_document` loads a versioned rule document against a Slate; `active_rules()` keeps enabled, approved rules; `CASH_RULES`/`GPP_RULES` are the preset defaults.
 
 ## What's Next
 

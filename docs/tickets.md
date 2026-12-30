@@ -326,10 +326,14 @@ compiler.
 - Unknown rule types, unknown DK IDs, a bad version and `allowViolations` on a cross-lineup rule
   are rejected with messages naming the rule.
 - Only enabled, approved rules reach a build.
+- Each config preset comes with a default rule document: cash has none; small- and large-field
+  GPP get `stackDefault` minPass 1, `uniqueness` 3 and a 50% `maxExposure`.
 
-**Required tests:** the spec example; one rejection test per error; approved-only filtering.
+**Required tests:** the spec example; one rejection test per error; approved-only filtering;
+preset rule documents.
 
-**Outcome:**
+**Outcome:** `leverage.rules.load_rule_document` validates a document and checks its players
+(with positions), teams and games against the slate; `CASH_RULES` and `GPP_RULES` presets.
 
 ### FEAT-013 - Per-lineup rules
 

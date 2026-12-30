@@ -51,7 +51,7 @@ builds the foundation they need, so none of its tickets cover one yet.
 | `FEAT-009` | JSON storage | M1 | Planned | `FEAT-008` | — | — | — |
 | `FEAT-010` | Single-lineup model on HiGHS | M1 | Planned | `FEAT-007`, `FEAT-008` | R13, R15 | — | — |
 | `FEAT-011` | FLEX slot assignment | M1 | Planned | `FEAT-010` | R11 | — | — |
-| `FEAT-012` | Rule document schema | M1 | Planned | `FEAT-008` | — | — | — |
+| `FEAT-012` | Rule document schema | M1 | In progress | `FEAT-008` (shared `Source`/`ApprovalStatus` only) | — | — | Branch `feat-012-rule-schema` |
 | `FEAT-013` | Per-lineup rules | M1 | Planned | `FEAT-010`, `FEAT-012` | R3–R6, R8, R9 | — | — |
 | `FEAT-014` | Sequential builds and build outcomes | M1 | Planned | `FEAT-009`, `FEAT-013` | R1, R2 | — | — |
 | `FEAT-015` | Cross-lineup rules | M1 | Planned | `FEAT-014` | R7, R10 | — | — |
