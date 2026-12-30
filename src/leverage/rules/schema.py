@@ -3,19 +3,25 @@
 from collections.abc import Iterator, Mapping
 from typing import Annotated, Any, ClassVar, Literal, Self
 
-from pydantic import ConfigDict, Field, model_validator
+from pydantic import AfterValidator, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
 
 from leverage.domain import ApprovalStatus, DomainModel, Position, Slate, Source
 
+
+def _distinct(items: tuple[str, ...]) -> tuple[str, ...]:
+    if repeated := sorted({item for item in items if items.count(item) > 1}):
+        raise ValueError(f"listed more than once: {', '.join(repeated)}")
+    return items
+
+
 PlayerRef = Annotated[str, Field(pattern=r"^dk:\d+$")]
+PlayerRefs = Annotated[tuple[PlayerRef, ...], AfterValidator(_distinct)]
+GameRefs = Annotated[tuple[str, ...], AfterValidator(_distinct)]
 Count = Annotated[int, Field(ge=0)]
 Percent = Annotated[float, Field(ge=0, le=100, allow_inf_nan=False)]
 Op = Literal["atLeast", "atMost", "exactly"]
 OffensePosition = Literal["QB", "RB", "WR", "TE"]
-
-
-OFFENSE: tuple[Position, ...] = ("QB", "RB", "WR", "TE")
 
 
 def _check_range(name: str, low: float | None, high: float | None) -> None:
@@ -105,6 +111,13 @@ class StackDefault(StackParams):
 
     type: Literal["stack_default"] = "stack_default"
 
+    @model_validator(mode="after")
+    def not_a_proposal(self) -> Self:
+        # The document has one slot, so a proposal here would displace the approved default.
+        if self.status == "proposed":
+            raise ValueError("stackDefault can't be a proposal")
+        return self
+
 
 class StackQb(StackParams):
     """Replaces stack_default wholesale for this QB: unset fields mean no limit, not inherit."""
@@ -118,8 +131,8 @@ class Group(PerLineupRule):
     player_fields = {"triggers": None, "targets": None}
     type: Literal["group"] = "group"
     when: Literal["always", "ifAny", "ifNone"] = "always"
-    triggers: tuple[PlayerRef, ...] = ()
-    targets: tuple[PlayerRef, ...] = Field(min_length=1)
+    triggers: PlayerRefs = ()
+    targets: PlayerRefs = Field(min_length=1)
     op: Op
     n: Count
 
@@ -138,13 +151,12 @@ class TeamGroup(PerLineupRule):
     positions: tuple[Position, ...] = Field(min_length=1)
     op: Op
     n: Count
-    unless_qb: tuple[PlayerRef, ...] = ()
+    unless_qb: PlayerRefs = ()
 
 
 class AvoidOwnDst(PerLineupRule):
     """Scope: one player, one team, or (neither set) every team."""
 
-    player_fields = {"player": OFFENSE}
     team_fields = ("team",)
     type: Literal["avoid_own_dst"] = "avoid_own_dst"
     player: PlayerRef | None = None
@@ -157,6 +169,10 @@ class AvoidOwnDst(PerLineupRule):
             raise ValueError("set player or team, not both")
         return self
 
+    def player_refs(self) -> Iterator[tuple[str, tuple[Position, ...] | None]]:
+        if self.player is not None:
+            yield self.player, self.positions
+
 
 class OnlyInStack(PerLineupRule):
     player_fields = {"player": ("RB", "WR", "TE")}
@@ -167,7 +183,7 @@ class OnlyInStack(PerLineupRule):
 class PlayerPool(PerLineupRule):
     type: Literal["player_pool"] = "player_pool"
     position: Position
-    players: tuple[PlayerRef, ...] = Field(min_length=1)
+    players: PlayerRefs = Field(min_length=1)
 
     def player_refs(self) -> Iterator[tuple[str, tuple[Position, ...] | None]]:
         return ((ref, (self.position,)) for ref in self.players)
@@ -220,23 +236,21 @@ class PairLimit(Rule):
 
     player_fields = {"players": None}
     type: Literal["pair_limit"] = "pair_limit"
-    players: tuple[PlayerRef, ...] = ()
+    players: PlayerRefs = ()
     position: Position | None = None
     max: Count
 
     @model_validator(mode="after")
     def one_form(self) -> Self:
-        distinct = len(set(self.players))
-        if distinct < len(self.players):
-            raise ValueError("players must be distinct")
-        if (distinct >= 2) == (self.position is not None) or distinct == 1:
+        count = len(self.players)
+        if (count >= 2) == (self.position is not None) or count == 1:
             raise ValueError("set two or more players, or a position, not both")
         return self
 
 
 class GamePresence(Rule):
     type: Literal["game_presence"] = "game_presence"
-    games: tuple[str, ...] = Field(min_length=1)
+    games: GameRefs = Field(min_length=1)
     min_lineups: Count | None = None
     max_lineups: Count | None = None
     min_players: int = Field(1, ge=1)  # offensive players from the game; DST doesn't count
@@ -257,13 +271,17 @@ class DstPool(Rule):
 
     player_fields = {"allowed": ("DST",)}
     type: Literal["dst_pool"] = "dst_pool"
-    allowed: tuple[PlayerRef, ...] = ()
+    allowed: PlayerRefs = ()
     min_per_dst: Count | None = None
     salary_floor: int | None = Field(None, gt=0)
     floor_lineups: Count | None = None
 
     @model_validator(mode="after")
-    def floor_pair(self) -> Self:
+    def parameters(self) -> Self:
+        if not self.allowed and self.min_per_dst is not None:
+            raise ValueError("minPerDst needs allowed")
+        if not self.allowed and self.salary_floor is None and self.floor_lineups is None:
+            raise ValueError("set allowed, or salaryFloor and floorLineups")
         if (self.salary_floor is None) != (self.floor_lineups is None):
             raise ValueError("salaryFloor and floorLineups go together")
         return self
@@ -308,9 +326,9 @@ class RuleDocument(RuleModel):
 
     @model_validator(mode="after")
     def one_stack_per_qb(self) -> Self:
-        qbs = [rule.qb for rule in self.rules if isinstance(rule, StackQb)]
+        qbs = [rule.qb for rule in self.rules if isinstance(rule, StackQb) and rule.active]
         if duplicates := sorted({qb for qb in qbs if qbs.count(qb) > 1}):
-            raise ValueError(f"more than one stack_qb rule for {', '.join(duplicates)}")
+            raise ValueError(f"more than one active stack_qb rule for {', '.join(duplicates)}")
         return self
 
     def all_rules(self) -> tuple[Rule, ...]:

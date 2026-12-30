@@ -114,6 +114,7 @@ def test_rejects_player_at_wrong_position(slate: Slate) -> None:
         {"type": "only_in_stack", "player": LIONS},
         {"type": "avoid_own_dst", "player": LIONS},
         {"type": "only_in_stack", "player": GOFF},
+        {"type": "avoid_own_dst", "player": GIBBS, "positions": ["QB", "WR", "TE"]},
     ],
 )
 def test_rejects_rule_targeting_a_meaningless_position(slate: Slate, rule: dict[str, Any]) -> None:
@@ -151,8 +152,37 @@ def test_rejects_misspelled_key() -> None:
 
 def test_rejects_two_stack_qb_rules_for_one_qb() -> None:
     rule = {"type": "stack_qb", "qb": GOFF, "minPass": 1}
-    with pytest.raises(ValidationError, match="more than one stack_qb"):
+    with pytest.raises(ValidationError, match="more than one active stack_qb"):
         RuleDocument.model_validate({"version": 1, "rules": [rule, rule]})
+
+
+@pytest.mark.parametrize("inactive", [{"source": {"kind": "agent"}}, {"enabled": False}])
+def test_inactive_stack_qb_loads_beside_the_active_one(inactive: dict[str, Any]) -> None:
+    rule = {"type": "stack_qb", "qb": GOFF, "minPass": 1}
+    alternate = {**rule, "minPass": 2, **inactive}
+    document = RuleDocument.model_validate({"version": 1, "rules": [rule, alternate]})
+    assert document.active_rules() == document.rules[:1]
+
+
+@pytest.mark.parametrize(
+    "rule",
+    [
+        {"type": "group", "targets": [LAPORTA, LAPORTA], "op": "atLeast", "n": 2},
+        {"type": "player_pool", "position": "QB", "players": [GOFF, GOFF]},
+        {"type": "dst_pool", "allowed": [LIONS, LIONS]},
+        {"type": "game_presence", "games": ["MIN@DET", "MIN@DET"], "minLineups": 1},
+        {"type": "pair_limit", "players": [LAPORTA, LAPORTA], "max": 1},
+    ],
+)
+def test_r3_rejects_a_player_or_game_listed_twice(rule: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError, match="listed more than once"):
+        RuleDocument.model_validate(with_rule(rule))
+
+
+def test_rejects_proposed_stack_default() -> None:
+    stack = {"minPass": 1, "source": {"kind": "agent"}}
+    with pytest.raises(ValidationError, match="stackDefault can't be a proposal"):
+        RuleDocument.model_validate({"version": 1, "stackDefault": stack})
 
 
 @pytest.mark.parametrize(
@@ -168,8 +198,9 @@ def test_rejects_two_stack_qb_rules_for_one_qb() -> None:
         {"type": "pair_limit", "players": [LAPORTA, GIBBS], "position": "TE", "max": 1},
         {"type": "avoid_own_dst", "player": GIBBS, "team": "DET"},
         {"type": "dst_pool", "salaryFloor": 3300},
+        {"type": "dst_pool"},
+        {"type": "dst_pool", "minPerDst": 1},
         {"type": "stack_qb", "qb": GOFF, "minPass": 2, "maxPass": 1},
-        {"type": "pair_limit", "players": [LAPORTA, LAPORTA], "max": 1},
         {"type": "uniqueness", "minUnique": 3, "source": {"kind": "agent", "citaton": "x"}},
     ],
 )
@@ -182,7 +213,7 @@ def test_only_enabled_approved_rules_reach_a_build() -> None:
     document = RuleDocument.model_validate(
         {
             "version": 1,
-            "stackDefault": {"minPass": 1, "status": "proposed"},
+            "stackDefault": {"minPass": 1, "enabled": False},
             "rules": [
                 {"type": "uniqueness", "minUnique": 3},
                 {"type": "uniqueness", "minUnique": 4, "enabled": False},

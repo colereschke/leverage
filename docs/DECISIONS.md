@@ -193,7 +193,7 @@ be detected.
 **Decision:** Rule models forbid extra keys. JSON keys are camelCase via an alias generator, but
 snake_case field names are accepted too (`validate_by_name`). Status defaults by source: approved for
 the owner, proposed for an agent. The global max exposure is a top-level `maxExposure` field, not an
-`exposure` rule.
+`exposure` rule. `stackDefault` can't be a proposal.
 
 **Why:** A misspelled key that pydantic silently ignores is a rule silently not applied, the failure
 behind most of R1–R16. Accepting names keeps Python construction type-checked under mypy without the
@@ -201,7 +201,8 @@ pydantic plugin. An agent proposal that
 omits status must never reach a build. `exposure` is per player; the global max is one number per
 document.
 
-**Alternatives considered:** Aliases only, rejected because mypy would see field names the runtime
+**Alternatives considered:** Several `stackDefault` entries with one active, deferred until the v2
+agent needs to propose one. Aliases only, rejected because mypy would see field names the runtime
 refuses. A single `approved` default, rejected for the agent case.
 
 **Status:** Active

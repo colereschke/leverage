@@ -359,7 +359,9 @@ alone break uniqueness) is rejected before solving, naming both.
 **Document form.** Keys are camelCase; rule `type` tags are snake_case. `stackDefault` and
 `maxExposure` (the F22 global max, a percentage; locks ignore it) sit at the top level, every other
 rule in `rules`. Unknown keys are rejected, never ignored. A `stack_qb` replaces `stackDefault`
-wholesale for its QB (an unset count means no limit, not inherit), and a QB gets at most one.
+wholesale for its QB (an unset count means no limit, not inherit), and a QB gets at most one
+active one. `stackDefault` has one slot, so it can't be a proposal: that would displace the approved
+default. A list of players or games can't repeat an entry.
 Every rule may carry `enabled`, `label`, `source` and `status`; status defaults to approved for an
 owner rule and proposed for an agent's. Players, DSTs included, are `dk:<id>`. Loading checks that
 every player, team and game named is on the slate, and that a player has the position the rule
