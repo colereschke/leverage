@@ -40,7 +40,7 @@ mapping), Hypothesis (property tests), FastAPI + Postgres (API, M3), React + Typ
 ```
 src/leverage/
 ├── cli.py        # Typer app, entry point `lev`
-├── domain/       # Slate, Player, Game, Projection, Lineup, Portfolio
+├── domain/       # Slate, Player, Game, Projection, Lineup, BuildConfig, PlayerOverride, Build, Group
 ├── rules/        # rule document schema + compiler, one module per rule type
 ├── model/        # lineup model builder (solver-agnostic)
 ├── solvers/      # HiGHS behind one Solver protocol
@@ -97,6 +97,7 @@ docs/DECISIONS.md # why non-obvious choices were made
 - Synthetic reference fixture: `scripts/generate_synthetic_projections.py` writes the seeded `fixtures/2026-w08-main/projections.csv`.
 - Independent validator: `leverage.validate.validate_lineup` returns every core-constraint violation for a lineup on a Slate.
 - Rule document schema: `leverage.rules.load_rule_document` loads a versioned rule document against a Slate; `active_rules()` keeps enabled, approved rules; `CASH_RULES`/`GPP_RULES` are the preset defaults.
+- Build models: `leverage.domain` has `BuildConfig` (`from_preset`; `resolve()` keeps approved overrides), `PlayerOverride`, `Build` (self-contained snapshot) and `Group`.
 
 ## What's Next
 
@@ -106,7 +107,7 @@ tests, plus the per-ticket workflow. Pick a Ready ticket, and in its PR update i
 IDs: `FEAT-` (product and engine), `HARD-` (review and audit fixes), `OPS-` (tooling, CI, deploy).
 
 M0 Foundations is closed. Current milestone: M1 Engine + CLI, ticketed as `FEAT-007`–`FEAT-020`;
-`FEAT-008` is Ready. M2 and M3 have outline tickets. The real-data checks are M1
+the tracker has each one's status. M2 and M3 have outline tickets. The real-data checks are M1
 local acceptance tests (`FEAT-020`).
 
 ## Repo Rules

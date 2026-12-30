@@ -219,22 +219,24 @@ the best lineup breaks the 2-games and DST rules; a validator check on its synth
 - **Covers:** —
 
 **Scope:** Add `BuildConfig` (rule document reference, player overrides, objective weights w, λ and
-noise, ownership column), `PlayerOverride` (projection, ownership, injury status, lock, ban,
-min/max exposure, only-in-stack, source, approval status), `Build` (input snapshot with file hashes,
-config, size, seed, solver settings, status, duration) and `Group` (slate, lineups, entry
-assignments). `Lineup.build_id` becomes optional. `Portfolio` is removed. Cash and small/large-field
+noise, ownership column), `PlayerOverride` (projection, ownership, injury status, lock, ban, source,
+approval status), `Build` (input snapshot with file hashes and rule document text, config, size,
+seed, solver settings, status, messages, duration) and `Group` (slate, lineups, entry assignments).
+Exposure and only-in-stack are rules (`FEAT-012`), and presets set only the objective and ownership
+column. `Lineup.build_id` becomes optional. `Portfolio` is removed. Cash and small/large-field
 GPP presets per the spec. Models only: no solving or storage.
 
 **Acceptance criteria:**
 
-- Models are frozen pydantic `DomainModel`s and reject invalid values (negative exposure, min above
-  max, unknown ownership column).
+- Models are frozen pydantic `DomainModel`s and reject invalid values (negative projection,
+  lock with ban, unknown ownership column).
 - Only `approved` overrides are returned when a config is resolved for a build.
 - The three presets construct with the spec's values.
 
 **Required tests:** validation tests per model; preset values; approved-only filtering.
 
-**Outcome:**
+**Outcome:** PR #24 — `leverage.domain` gained `PlayerOverride`, `BuildConfig` (`from_preset`, `resolve`),
+`Build`, `Group` and their parts; `Portfolio` is gone.
 
 ### FEAT-009 - JSON storage
 
@@ -272,6 +274,8 @@ HiGHS implementation, and a solver-agnostic single-lineup builder in `model/`: o
 player, the objective blend (w, λ, seeded ε), and the core constraints (roster counts, salary cap,
 2 games, no offense facing your DST, max players per team). Applies a config's approved overrides
 (projection, ownership, lock, ban), and players marked OUT are banned unless the config undoes it.
+A projection override moves the ceiling too (see the spec), and an override for a player who isn't
+on the slate is rejected.
 Returns the lineup with projection and ceiling, both without noise. The validator gains the max
 players per team check.
 
@@ -279,10 +283,16 @@ players per team check.
 
 - With w = 0, λ = 0 and no noise, the lineup's score equals `FEAT-007`'s on the synthetic fixture.
 - Locks are always in, bans and OUT players never are, and projection overrides change the result.
+- A player cut to 0 adds nothing to the objective from projection or ceiling, with w above 0.
+- A bump raises the ceiling by the same number of points, never by a ratio.
+- A player with no imported projection joins the pool through a projection override.
+- An override naming an unknown DK ID is rejected, naming the ID.
 - The same seed gives the same lineup; reported scores exclude noise.
 - One lineup solves in under 2 seconds on the reference slate (checked locally, not in CI).
 
-**Required tests:** `FEAT-007` agreement; lock, ban, OUT and override tests;
+**Required tests:** `FEAT-007` agreement; lock, ban, OUT and override tests, including
+the ceiling after a cut, a bump and an override with no imported projection, and an unknown
+override ID;
 `test_r15_objective_blends_projection_and_ceiling`; seed determinism; validator acceptance of every
 result.
 
@@ -437,8 +447,11 @@ Returns data only.
 - Saving a lineup twice keeps one copy with its original numbers.
 - A player ruled OUT after saving flags every lineup holding him.
 - A confirmed fade stops the 0% flag for that slate.
+- Saving a lineup from an `invalid` build is rejected (Build outcomes). `Group` holds no build
+  status, so the save path enforces this, not the model.
 
 **Required tests:** exposure math on a hand-built set; dedupe; OUT flagging; fade confirmation;
+saving from an invalid build is rejected;
 `test_r2_top_owned_player_at_zero_is_flagged`.
 
 **Outcome:**
@@ -597,6 +610,42 @@ rules for the lineup that failed, with earlier lineups fixed. Rule cost runs on 
 **Acceptance criteria:** the named set is minimal and its rules can't all hold together.
 
 **Required tests:** known-conflict cases, including exposure rounding (min above max).
+
+**Outcome:**
+
+### FEAT-029 - Objective tuning
+
+- **Milestone:** M2
+- **Spec:** [Optimizer engine](spec.md#optimizer-engine) (objective),
+  [Builds and groups](spec.md#builds-and-groups) (variety, config presets)
+- **Covers:** R15
+
+**Scope:**
+
+- **Noise:** replace flat projection noise (a fixed std dev, 0.1 in the GPP presets) with
+  per-player noise scaled by each player's spread, e.g. (ceiling − floor) / proj. Volatile players
+  then vary more than steady ones. The config keeps one noise scale.
+- **GPP default w:** tune the presets' ceiling weight (w) from real-slate builds, replacing the
+  provisional 0.25 FEAT-008 sets.
+- **Cost report:** a `lev` report that rebuilds one config across a grid of w, λ and noise and shows
+  what each setting costs. Per setting it reports:
+  - projection and ceiling given up
+  - ownership saved
+  - player exposure spread
+
+**Acceptance criteria:**
+
+- Noise stays seeded. The same seed and config give the same lineups.
+- Reported scores never include noise.
+- Per-player noise is 0 for a player with no spread.
+- The report runs on the synthetic fixture in CI and on real ETR files locally, and skips when they
+  are absent.
+
+**Required tests:** seeded reproducibility; per-player noise scaling on a hand-built pool; noise
+never reaching reported scores; report output on the synthetic fixture.
+
+**Open:** tuning against how lineups actually scored needs DK results files, which no ticket
+imports yet. Decide whether that's in scope before firming this up.
 
 **Outcome:**
 

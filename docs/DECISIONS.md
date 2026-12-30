@@ -206,3 +206,21 @@ agent needs to propose one. Aliases only, rejected because mypy would see field 
 refuses. A single `approved` default, rejected for the agent case.
 
 **Status:** Active
+
+## Domain model
+
+### Builds are self-contained and overrides hold no rules (FEAT-008, 2026-12-29)
+
+**Decision:** Per-player exposure and only-in-stack live only in the rule document;
+`PlayerOverride` holds player data plus lock and ban. A `Build` stores its rule document's full
+text. A group attaches DK entry IDs to the lineup itself, not to a position in a list.
+
+**Why:** One home per constraint means the compiler and validator never merge two sources. Rule
+documents are editable, so an old build could not be re-verified from a hash or an ID. Positions
+shift when a lineup is removed, which would quietly send a paid entry the wrong lineup.
+
+**Alternatives considered:** Exposure fields on overrides, as the spec first had it. A SHA-256 of
+the rule document, which detects a change but can't restore the rules. A map of entry ID to lineup
+index.
+
+**Status:** Active

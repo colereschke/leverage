@@ -41,12 +41,6 @@ class RuleModel(DomainModel):
     )
 
 
-class RuleSource(Source):
-    """Source as the rules see it: a misspelled key (citaton) must fail, not drop the citation."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-
 class Rule(RuleModel):
     """Fields every rule carries. Owner rules default to approved, agent proposals to proposed."""
 
@@ -56,7 +50,7 @@ class Rule(RuleModel):
 
     type: str
     enabled: bool = True
-    source: RuleSource = RuleSource(kind="owner")
+    source: Source = Source(kind="owner")
     status: ApprovalStatus | None = None
     label: str | None = None
 

@@ -12,7 +12,6 @@ from leverage.domain import (
     Lineup,
     LineupSlot,
     Player,
-    Portfolio,
     Projection,
     RosterFormat,
     Slate,
@@ -247,11 +246,10 @@ def test_all_domain_records_construct_with_valid_data() -> None:
         ceiling=30,
         ownership=12.5,
     )
-    portfolio = Portfolio(name="Cash", contest_type="cash", lineups=(lineup,), target_size=1)
 
     assert slate.games[0].id == "BUF@MIA"
     assert projection.ownership_by_field_size == (("small", 12.5),)
-    assert portfolio.lineups[0].slots[0].player_id == player.dk_id
+    assert lineup.slots[0].player_id == player.dk_id
 
 
 def test_lineup_rejects_duplicate_players() -> None:
@@ -282,11 +280,6 @@ def test_lineup_rejects_duplicate_slot_names() -> None:
             ceiling=30,
             ownership=10,
         )
-
-
-def test_portfolio_rejects_zero_target_size() -> None:
-    with pytest.raises(ValidationError):
-        Portfolio(name="GPP", contest_type="gpp", lineups=(), target_size=0)
 
 
 def test_domain_records_are_frozen() -> None:

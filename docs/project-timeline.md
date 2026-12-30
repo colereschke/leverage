@@ -47,7 +47,7 @@ builds the foundation they need, so none of its tickets cover one yet.
 | `FEAT-005` | Synthetic reference fixture | M0 | Complete | `FEAT-003` | — | [#6](https://github.com/colereschke/leverage/pull/6) | — |
 | `FEAT-006` | Independent lineup validator | M0 | Complete | `FEAT-002`, `FEAT-005` | — | [#8](https://github.com/colereschke/leverage/pull/8) | — |
 | `FEAT-007` | Exact reference check | M1 | In progress | — | — | — | Branch `feat-007-exact-reference-check` |
-| `FEAT-008` | Domain model for build configs, builds and groups | M1 | Ready | — | — | — | Branch `feat-008-domain-configs-groups` |
+| `FEAT-008` | Domain model for build configs, builds and groups | M1 | In progress | — | — | [#24](https://github.com/colereschke/leverage/pull/24) | Review and merge |
 | `FEAT-009` | JSON storage | M1 | Planned | `FEAT-008` | — | — | — |
 | `FEAT-010` | Single-lineup model on HiGHS | M1 | Planned | `FEAT-007`, `FEAT-008` | R13, R15 | — | — |
 | `FEAT-011` | FLEX slot assignment | M1 | Planned | `FEAT-010` | R11 | — | — |
@@ -64,6 +64,7 @@ builds the foundation they need, so none of its tickets cover one yet.
 | `FEAT-022` | Late swap | M2 | Planned | `FEAT-021` | R12 | — | — |
 | `FEAT-023` | Repair and planned swaps | M2 | Planned | `FEAT-022` | R12 | — | — |
 | `FEAT-024` | Conflict diagnosis and rule cost | M2 | Planned | M1 | — | — | — |
+| `FEAT-029` | Objective tuning: per-player noise, GPP ceiling weight, cost report | M2 | Planned | M1 | R15 | — | — |
 | `FEAT-025` | API, build jobs and Postgres storage | M3 | Planned | M2 | — | — | — |
 | `FEAT-026` | Owner-only access | M3 | Planned | `FEAT-025` | — | — | — |
 | `FEAT-027` | Web UI | M3 | Planned | `FEAT-026` | — | — | — |
