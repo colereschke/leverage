@@ -219,22 +219,24 @@ the best lineup breaks the 2-games and DST rules; a validator check on its synth
 - **Covers:** —
 
 **Scope:** Add `BuildConfig` (rule document reference, player overrides, objective weights w, λ and
-noise, ownership column), `PlayerOverride` (projection, ownership, injury status, lock, ban,
-min/max exposure, only-in-stack, source, approval status), `Build` (input snapshot with file hashes,
-config, size, seed, solver settings, status, duration) and `Group` (slate, lineups, entry
-assignments). `Lineup.build_id` becomes optional. `Portfolio` is removed. Cash and small/large-field
+noise, ownership column), `PlayerOverride` (projection, ownership, injury status, lock, ban, source,
+approval status), `Build` (input snapshot with file hashes and rule document text, config, size,
+seed, solver settings, status, messages, duration) and `Group` (slate, lineups, entry assignments).
+Exposure and only-in-stack are rules (`FEAT-012`), and presets set only the objective and ownership
+column. `Lineup.build_id` becomes optional. `Portfolio` is removed. Cash and small/large-field
 GPP presets per the spec. Models only: no solving or storage.
 
 **Acceptance criteria:**
 
-- Models are frozen pydantic `DomainModel`s and reject invalid values (negative exposure, min above
-  max, unknown ownership column).
+- Models are frozen pydantic `DomainModel`s and reject invalid values (negative projection,
+  lock with ban, unknown ownership column).
 - Only `approved` overrides are returned when a config is resolved for a build.
 - The three presets construct with the spec's values.
 
 **Required tests:** validation tests per model; preset values; approved-only filtering.
 
-**Outcome:**
+**Outcome:** `leverage.domain` gained `PlayerOverride`, `BuildConfig` (`from_preset`, `resolve`),
+`Build`, `Group` and their parts; `Portfolio` is gone.
 
 ### FEAT-009 - JSON storage
 

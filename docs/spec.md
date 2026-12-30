@@ -187,20 +187,22 @@ Workspace so the original projections are never edited in place.
 | Projection | player, source (ETR), proj, floor, ceiling, ownership by field size, imported_at | Several sources per slate allowed; one is active |
 | Workspace | slate, active projection source, build configs, groups | Your working copy for a slate |
 | BuildConfig | name, rule document, player overrides, objective weights (w, λ, noise), ownership column | Cash and GPP are two configs; a build runs one |
-| PlayerOverride | player, proj, ownership, injury status, lock, ban, min/max exposure, only-in-stack, source, status | Belongs to a build config. R1, R2, R9, R13 |
+| PlayerOverride | player, proj, ownership, injury status, lock, ban, source, status | Belongs to a build config. Exposure and only-in-stack are rules, not overrides. R13 |
 | Rule | type, params, enabled, allowViolations (0 = holds in every lineup), source, status | See Rule system |
-| Build | input snapshot (see below), build config, size N, seed, solver name + version + settings, status, duration | One optimizer run |
-| Lineup | build (optional), slots[9] → player, salary, proj, ceiling, ownership, tags | From a build, a hand edit or a DK entries import |
-| Group | name, slate, lineups, entry assignments | A saved set of lineups with no limits; final entries are a group |
+| Build | input snapshot (see below), build config, rule document text, size N, seed, solver name + version + settings, status, messages, duration | One optimizer run |
+| Lineup | build (optional), slots[9] → player, salary, proj, ceiling, ownership (none without an ownership column), proven optimal, tags | From a build, a hand edit or a DK entries import |
+| Group | name, slate, lineups, each with the DK entry IDs it fills | A saved set of lineups with no limits; final entries are a group |
 | SwapRun | group, build config, locked games, results per lineup | Late swap proposals before you apply them |
 
 Overrides and rules carry a source (you, or an agent proposal with its citation) and a status
-(proposed / approved); only approved items reach a build. This is the hook for the v2 research
+(proposed / approved); only approved items reach a build. Your own items default to approved and an
+agent's to proposed. This is the hook for the v2 research
 agent.
 
 **Reproducibility contract.** The Workspace changes over time, so a Build stores its own immutable
 snapshot: references to the exact imported file versions (kept as uploaded, with a hash), the
-build config (approved rules and overrides) as it stood, the roster format, solver name, version and
+build config (approved overrides) and the full text of its rule document (approved rules) as they
+stood, the roster format, solver name, version and
 settings, and the resulting lineups with their final slot assignments. "Reproducible" means any
 stored build can be re-verified: the validator re-checks its lineups against its snapshot and
 recomputes their scores. It does not promise that re-solving returns identical lineups, since
@@ -430,6 +432,10 @@ data; warning thresholds and colors are display choices.
 - **Small-field and large-field GPP:** both start from λ = 0.1, QB + 1, minUnique 3 and a 50% global
   max exposure for multi-lineup builds. They differ in which ownership column they use.
 
+GPP presets also set w = 0.25 and noise 0.1 (the standard deviation of ε), both provisional until
+`FEAT-029` tunes them; cash has no noise and no ownership column. Stack, uniqueness and global max
+exposure defaults are rules, so they live in the preset's rule document, not the config.
+
 Presets are starting points, not claims that one setting suits every contest. Every build shows
 which ownership column it used.
 
@@ -451,6 +457,8 @@ Every build ends in exactly one status, shown in the CLI, the API and the UI:
 | infeasible | Not even one lineup satisfies the rules; the conflict named | None |
 | timed_out | Hit the build's time limit with fewer than N built | Those built |
 | invalid | The validator rejected a lineup the solver returned (an engine bug) | Kept for debugging |
+
+Every status except complete carries at least one message saying why.
 
 Each lineup also records whether its own solve was proven optimal. The validator runs on every
 lineup a build returns, so every status except invalid means every returned lineup passed it.
@@ -563,7 +571,7 @@ lev export --group w09-entries --format dk-upload > upload.csv
 | GET | /slates/{id}/players | Pool with projections and overrides |
 | POST | /slates/{id}/entries | Import DK's entries file as a group |
 | PUT | /workspaces/{id}/configs/{name} | Create or replace a build config (rules validated) |
-| PATCH | /workspaces/{id}/configs/{name}/overrides | Locks, bans, projection and ownership edits, exposure |
+| PATCH | /workspaces/{id}/configs/{name}/overrides | Locks, bans, projection, ownership and status edits |
 | POST | /workspaces/{id}/builds | Start a build of a config; returns a job id |
 | GET | /builds/{id} | Status, lineups, diagnostics |
 | POST | /groups/{id}/lineups | Save lineups to a group |
