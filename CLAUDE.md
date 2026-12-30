@@ -106,7 +106,7 @@ tests, plus the per-ticket workflow. Pick a Ready ticket, and in its PR update i
 IDs: `FEAT-` (product and engine), `HARD-` (review and audit fixes), `OPS-` (tooling, CI, deploy).
 
 M0 Foundations is closed. Current milestone: M1 Engine + CLI, ticketed as `FEAT-007`–`FEAT-020`;
-`FEAT-007` and `FEAT-008` are Ready. M2 and M3 have outline tickets. The real-data checks are M1
+`FEAT-008` is Ready. M2 and M3 have outline tickets. The real-data checks are M1
 local acceptance tests (`FEAT-020`).
 
 ## Repo Rules
