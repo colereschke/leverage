@@ -278,9 +278,13 @@ maximize  Σ xᵢ · [(1 − w)·pᵢ + w·cᵢ] · (1 + εᵢ)  −  λ · Σ x
 - ε = per-lineup random noise for variety, on by default in GPP configs (F22) and seeded so builds
   are reproducible. Reported scores never include it.
 
-A projection override scales the player's ceiling by the same ratio, so cutting a player to 0 also
-removes that ceiling from the score. If the imported projection is 0 there is no ratio, and the
-ceiling is the higher of the imported ceiling and the new projection.
+A projection override moves the player's ceiling too:
+
+- **Cut:** the ceiling scales down by the same ratio, so a player cut to 0 adds nothing to the score.
+- **Bump:** the ceiling goes up by the same number of points. A ratio would explode for backups:
+  0.5 to 14 would turn a ceiling of 8 into 224 instead of 21.5.
+- **No imported projection:** the ceiling equals the override's projection, and ownership is 0 unless
+  overridden.
 
 The objective is a construction preference, not a measure of tournament value. It doesn't estimate
 a lineup's chance of hitting a winning score, and a flat ownership penalty doesn't capture the
