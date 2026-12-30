@@ -327,7 +327,7 @@ compiler.
   are rejected with messages naming the rule.
 - Only enabled, approved rules reach a build.
 - Each config preset comes with a default rule document: cash has none; small- and large-field
-  GPP get `stackDefault` minPass 1, `uniqueness` 3 and a 50% `maxExposure`.
+  GPP get `stackDefault` minPass 1, `uniqueness` 3 and a 50% `maxExposure` for multi-lineup builds.
 
 **Required tests:** the spec example; one rejection test per error; approved-only filtering;
 preset rule documents.
@@ -372,7 +372,8 @@ validator tests for each check.
 
 **Scope:** Build N lineups sequentially: per-player min/max and global max exposure with the
 spec's rounding, uniqueness, minimum exposure forced when the remaining count equals the shortfall,
-and variety defaults (global max plus seeded noise). Locks ignore the global max; a lock that
+and variety defaults (global max plus seeded noise). Use the rule document's effective global cap
+for the requested build size. Locks ignore the global max. A lock that
 breaks a per-player max or locks that alone break uniqueness are rejected before solving. Every
 build has a time limit, ends in one of the spec's statuses, runs the validator on every lineup,
 reports each lineup's rule checks, and is saved with its input snapshot.
@@ -384,6 +385,7 @@ reports each lineup's rule checks, and is saved with its input snapshot.
 - A lineup the validator rejects ends the build as `invalid`.
 - The same config and seed give the same lineups.
 - A locked QB builds 30 lineups under a 50% global max.
+- A one-lineup GPP build can complete under the default rule document.
 
 **Required tests:** `test_r1_exposure_cap_counts_lineups_built`,
 `test_r2_min_exposure_forced_into_remaining_lineups`; exposure rounding; one test per status; the

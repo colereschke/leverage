@@ -348,6 +348,10 @@ class RuleDocument(RuleModel):
         """The rules that reach a build: enabled and approved."""
         return tuple(rule for rule in self.all_rules() if rule.active)
 
+    def effective_max_exposure(self, lineup_count: int) -> float | None:
+        """Return the global exposure cap percentage for a multi-lineup build."""
+        return self.max_exposure if lineup_count > 1 else None
+
 
 def rule_name(index: int, rule: Rule) -> str:
     where = "stackDefault" if isinstance(rule, StackDefault) else f"rules[{index}]"

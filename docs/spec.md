@@ -357,7 +357,7 @@ alone break uniqueness) is rejected before solving, naming both.
 ```
 
 **Document form.** Keys are camelCase; rule `type` tags are snake_case. `stackDefault` and
-`maxExposure` (the F22 global max, a percentage; locks ignore it) sit at the top level, every other
+`maxExposure` (the F22 global max, a percentage for multi-lineup builds; locks ignore it) sit at the top level, every other
 rule in `rules`. Unknown keys are rejected, never ignored. A `stack_qb` replaces `stackDefault`
 wholesale for its QB (an unset count means no limit, not inherit), and a QB gets at most one
 active one. `stackDefault` has one slot, so it can't be a proposal: that would displace the approved
@@ -404,6 +404,10 @@ convert to counts for the build size N: min = ⌈min% × N⌉, max = ⌊max% × 
 resulting counts. If rounding makes min exceed max, the build is infeasible and the diagnosis names
 that rule.
 
+The global cap applies only to builds requesting two or more lineups. Use
+`RuleDocument.effective_max_exposure(lineup_count)` to get the applicable percentage before
+rounding. Single-lineup builds still honor explicit per-player exposure rules.
+
 **Groups.** A group is a named, saved set of lineups on one slate: a week, an experiment, or the
 final entries. It can mix lineups from different builds, and a lineup can sit in several groups.
 Saving a lineup a group already holds keeps the first copy and its built-with numbers. Lineups don't
@@ -424,7 +428,7 @@ data; warning thresholds and colors are display choices.
 
 - **Cash:** w = 0, λ = 0, one lineup, no stack requirement.
 - **Small-field and large-field GPP:** both start from λ = 0.1, QB + 1, minUnique 3 and a 50% global
-  max exposure, and differ in which ownership column they use; tune them per contest.
+  max exposure for multi-lineup builds. They differ in which ownership column they use.
 
 Presets are starting points, not claims that one setting suits every contest. Every build shows
 which ownership column it used.

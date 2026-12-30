@@ -254,3 +254,17 @@ def test_presets_have_default_rule_documents() -> None:
     stack, uniqueness = GPP_RULES.active_rules()
     assert isinstance(stack, StackDefault) and stack.min_pass == 1
     assert isinstance(uniqueness, Uniqueness) and uniqueness.min_unique == 3
+
+
+@pytest.mark.parametrize(("lineup_count", "expected"), [(1, None), (2, 50), (3, 50)])
+def test_r1_gpp_global_exposure_cap_applies_to_multi_lineup_builds(
+    lineup_count: int, expected: float | None
+) -> None:
+    assert GPP_RULES.effective_max_exposure(lineup_count) == expected
+
+
+def test_r1_effective_global_exposure_preserves_custom_and_unset_caps() -> None:
+    custom = RuleDocument(version=1, max_exposure=25)
+    assert custom.effective_max_exposure(1) is None
+    assert custom.effective_max_exposure(4) == 25
+    assert CASH_RULES.effective_max_exposure(4) is None
