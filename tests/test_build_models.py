@@ -93,7 +93,7 @@ def test_override_keeps_an_explicit_status() -> None:
         {"proj": float("nan")},
         {"ownership": 101},
         {"ownership": -0.5},
-        {"injury_status": ""},
+        {"ban": True, "player_id": "dk:44556892"},  # the rule document's form, not a slate key
         {"lock": True, "ban": True},
         {},  # changes nothing
         {"ban": True, "projj": 12},
@@ -104,6 +104,11 @@ def test_override_keeps_an_explicit_status() -> None:
 def test_override_rejects(changes: dict[str, Any]) -> None:
     with pytest.raises(ValidationError):
         PlayerOverride.model_validate({"player_id": "1", "source": {"kind": "owner"}} | changes)
+
+
+def test_override_can_clear_an_out_status() -> None:
+    override = PlayerOverride(player_id="1", injury_status="", source=OWNER)
+    assert override.injury_status == ""
 
 
 # BuildConfig
@@ -167,6 +172,11 @@ def test_config_ownership_override_needs_a_column() -> None:
     with pytest.raises(ValidationError, match="ownership_column"):
         make_config(overrides=(override,))
     assert make_config(overrides=(override,), ownership_column="large").overrides == (override,)
+
+
+def test_proposed_ownership_override_does_not_block_a_config_without_a_column() -> None:
+    proposed = PlayerOverride(player_id="1", ownership=15, source=AGENT)
+    assert make_config(overrides=(proposed,)).resolve().overrides == ()
 
 
 # Build

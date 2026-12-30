@@ -274,6 +274,8 @@ HiGHS implementation, and a solver-agnostic single-lineup builder in `model/`: o
 player, the objective blend (w, λ, seeded ε), and the core constraints (roster counts, salary cap,
 2 games, no offense facing your DST, max players per team). Applies a config's approved overrides
 (projection, ownership, lock, ban), and players marked OUT are banned unless the config undoes it.
+A projection override scales the ceiling too (see the spec), and an override for a player who isn't
+on the slate is rejected.
 Returns the lineup with projection and ceiling, both without noise. The validator gains the max
 players per team check.
 
@@ -281,10 +283,13 @@ players per team check.
 
 - With w = 0, λ = 0 and no noise, the lineup's score equals `FEAT-007`'s on the synthetic fixture.
 - Locks are always in, bans and OUT players never are, and projection overrides change the result.
+- A player cut to 0 adds nothing to the objective from projection or ceiling, with w above 0.
+- An override naming an unknown DK ID is rejected, naming the ID.
 - The same seed gives the same lineup; reported scores exclude noise.
 - One lineup solves in under 2 seconds on the reference slate (checked locally, not in CI).
 
-**Required tests:** `FEAT-007` agreement; lock, ban, OUT and override tests;
+**Required tests:** `FEAT-007` agreement; lock, ban, OUT and override tests, including
+ceiling scaling (and an imported projection of 0) and an unknown override ID;
 `test_r15_objective_blends_projection_and_ceiling`; seed determinism; validator acceptance of every
 result.
 

@@ -157,10 +157,10 @@ class PlayerOverride(DomainModel):
 
     model_config = ConfigDict(extra="forbid")  # a misspelled key must not be a dropped edit
 
-    player_id: NonEmptyStr
+    player_id: str = Field(pattern=r"^\d+$")  # the bare DK ID; rules' "dk:" form would match nobody
     proj: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     ownership: OwnershipPercent | None = None  # in the config's ownership column
-    injury_status: NonEmptyStr | None = None
+    injury_status: str | None = None  # "" clears it, e.g. to undo OUT
     lock: bool = False
     ban: bool = False
     source: Source
@@ -200,11 +200,13 @@ class BuildConfig(DomainModel):
 
     @model_validator(mode="after")
     def consistent_overrides(self) -> Self:
-        approved = [o.player_id for o in self.overrides if o.status == "approved"]
-        if duplicates := sorted({p for p in approved if approved.count(p) > 1}):
+        # Only approved overrides count: a proposal must not stop the config from loading.
+        approved = [o for o in self.overrides if o.status == "approved"]
+        ids = [o.player_id for o in approved]
+        if duplicates := sorted({p for p in ids if ids.count(p) > 1}):
             raise ValueError(f"more than one approved override for {', '.join(duplicates)}")
         uses_ownership = self.ownership_penalty > 0 or any(
-            o.ownership is not None for o in self.overrides
+            o.ownership is not None for o in approved
         )
         if uses_ownership and self.ownership_column is None:
             raise ValueError("an ownership penalty or override needs an ownership_column")
