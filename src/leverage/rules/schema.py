@@ -142,6 +142,15 @@ class Group(PerLineupRule):
             raise ValueError("triggers are required for ifAny/ifNone and not allowed for always")
         return self
 
+    @model_validator(mode="after")
+    def n_fits_targets(self) -> Self:
+        count = len(self.targets)
+        if self.n > count:
+            raise ValueError(f"n is {self.n} but there are only {count} targets")
+        if (self.op, self.n) in (("atMost", count), ("atLeast", 0)):
+            raise ValueError(f"{self.op} {self.n} of {count} targets is always true")
+        return self
+
 
 class TeamGroup(PerLineupRule):
     player_fields = {"unless_qb": ("QB",)}
@@ -237,7 +246,8 @@ class PairLimit(Rule):
     player_fields = {"players": None}
     type: Literal["pair_limit"] = "pair_limit"
     players: PlayerRefs = ()
-    position: Position | None = None
+    # One QB and one DST per lineup, so a pair limit there would never apply.
+    position: Literal["RB", "WR", "TE"] | None = None
     max: Count
 
     @model_validator(mode="after")

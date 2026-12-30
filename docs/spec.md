@@ -361,7 +361,8 @@ alone break uniqueness) is rejected before solving, naming both.
 rule in `rules`. Unknown keys are rejected, never ignored. A `stack_qb` replaces `stackDefault`
 wholesale for its QB (an unset count means no limit, not inherit), and a QB gets at most one
 active one. `stackDefault` has one slot, so it can't be a proposal: that would displace the approved
-default. A list of players or games can't repeat an entry.
+default. A list of players or games can't repeat an entry. A `group` whose `n` is always true or impossible for its
+targets is rejected, as is a positional `pair_limit` on QB or DST, which have one slot each.
 Every rule may carry `enabled`, `label`, `source` and `status`; status defaults to approved for an
 owner rule and proposed for an agent's. Players, DSTs included, are `dk:<id>`. Loading checks that
 every player, team and game named is on the slate, and that a player has the position the rule
